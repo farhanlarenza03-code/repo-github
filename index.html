@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Mobile - SMA Ma'arif 1 Pamekasan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-maarif { background-color: #065f46; }
+        .text-maarif { color: #065f46; }
+        /* Animasi halus saat pencarian */
+        .card-anim { transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-900">
+
+    <div class="bg-maarif text-white p-6 rounded-b-3xl shadow-lg sticky top-0 z-50">
+        <h1 class="text-xl font-bold text-center">Katalog Buku & Guru</h1>
+        <p class="text-xs text-center text-emerald-200 mt-1">SMA Ma'arif 1 Pamekasan</p>
+        
+        <div class="mt-4 relative">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Cari guru atau mata pelajaran..." 
+                class="w-full p-3 pl-10 rounded-xl text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400 shadow-inner"
+            >
+            <svg class="w-5 h-5 absolute left-3 top-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <div class="p-4">
+        <div class="flex justify-between items-center mb-4 px-2">
+            <span class="text-xs font-bold uppercase text-gray-500 tracking-widest">Daftar Pengampu</span>
+            <span id="countBox" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded-lg">0 Data</span>
+        </div>
+
+        <div id="cardContainer" class="space-y-4">
+            </div>
+
+        <div id="noData" class="hidden py-20 text-center">
+            <div class="bg-white inline-block p-6 rounded-full shadow-sm mb-4">
+                <svg class="w-12 h-12 text-gray-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+            </div>
+            <p class="text-gray-500 text-sm">Ups! Guru atau Mapel tidak ditemukan.</p>
+        </div>
+    </div>
+
+    <script>
+        const dataGuru = [
+            { subject: "Biologi", teacher: "Syaiful Bahri, S.Pd", levels: "X, XI, XII", bookId: "BIO-01" },
+            { subject: "Fisika", teacher: "Ali Muhdar, S.Pd", levels: "X, XI, XII", bookId: "FIS-02" },
+            { subject: "Sejarah", teacher: "Titin Maimunah, S.Pd", levels: "X, XI, XII", bookId: "SJR-03" },
+            { subject: "Bahasa Inggris", teacher: "Fitriyatun Nisa, S.Pd.I", levels: "X, XI, XII", bookId: "ING-04" },
+            { subject: "Kimia", teacher: "Jamaluddin, S.Si", levels: "X, XI, XII", bookId: "KMI-05" }, 
+            { subject: "Pendidikan Pancasila", teacher: "Zaini, S.Pd.I", levels: "X, XI, XII", bookId: "PPN-06" },
+            { subject: "Geografi", teacher: "Ali Muhdar, S.Pd", levels: "X, XI, XII", bookId: "GRF-07" },
+            { subject: "Ekonomi", teacher: "Nilatil Mufarrihah, S.E", levels: "X, XI, XII", bookId: "EKM-08" },
+            { subject: "Sosiologi", teacher: "Ali Muhdar, S.Pd", levels: "X, XI, XII", bookId: "SLG-09" },
+            { subject: "Sejarah Peminatan", teacher: "Titin Maimunah, S.Pd", levels: "X, XI, XII", bookId: "SJP-10" },
+            { subject: "Seni Budaya", teacher: "Fadoli, S.Pd", levels: "X, XI, XII", bookId: "SBD-11" },
+            { subject: "PKWU", teacher: "Ririt Mawarti A, S.Sos", levels: "X, XI, XII", bookId: "PKW-12" },
+            { subject: "PJOK", teacher: "Reyhan, S.Kom", levels: "X, XI, XII", bookId: "PJO-13" },
+            { subject: "Informatika", teacher: "Sika Warsito, S.Kom", levels: "X, XI, XII", bookId: "IFK-14" },
+            { subject: "Bahasa Daerah", teacher: "Busiri, S.Hi", levels: "X, XI, XII", bookId: "BHD-15" },
+            { subject: "IPA", teacher: "Ali Muhdar, S.Pd", levels: "X, XI, XII", bookId: "IPA-16" },
+            { subject: "IPS", teacher: "Salafiyah, S.Pd.I", levels: "X, XI, XII", bookId: "IPS-17" },
+            { subject: "Pendidikan Ke NU-an", teacher: "Busiri, S.Hi", levels: "X, XI, XII", bookId: "PNU-18" },
+            { subject: "Koding AI", teacher: "Reyhan, S.Kom", levels: "X, XI, XII", bookId: "KDG-19" },
+            { subject: "Administrasi Kurikulum", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "ADK-20" },
+            { subject: "Administrasi Kesiswaan", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "ADK-21" },
+            { subject: "Administrasi Sarpras", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "ADS-22" },
+            { subject: "Administrasi Humas", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "ADH-23" },
+            { subject: "Form Akreditan dan Ijob", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "FAI-24" },
+            { subject: "Berkas Akreditasi", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "BAK-25" },
+            { subject: "Berkas Ijob dan Mutu Sekolah", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "BIM-26" },
+            { subject: "Kurikulum/Kosp", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "KRL-27" },
+            { subject: "Adminstrasi Ujian Akhir Semester", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "AUS-28" },
+            { subject: "AdministrasI Ujian Nasional", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "AUN-29" },
+            { subject: "Administrasi EHBS", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "AEH-30" },
+            { subject: "Administrasi ANBK", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "ANB-31" },
+            { subject: "Daftar Kumpulan Nilai", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "DKN-32" },
+            { subject: "Leger", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "LGR-33" },
+            { subject: "Absensi Siswa", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "ABS-34" },
+            { subject: "Absensi Guru", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "ABG-35" },
+            { subject: "Jurnal Kelas", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "JRK-36" },
+            { subject: "Kumpulan Soal", teacher: "Najmus Sakib, S.H", levels: "Admin", bookId: "KMS-37" },
+        ];
+
+        const cardContainer = document.getElementById('cardContainer');
+        const searchInput = document.getElementById('searchInput');
+        const noData = document.getElementById('noData');
+        const countBox = document.getElementById('countBox');
+
+        function renderCards(data) {
+            cardContainer.innerHTML = "";
+            countBox.innerText = `${data.length} Data`;
+            
+            if (data.length === 0) {
+                noData.classList.remove('hidden');
+            } else {
+                noData.classList.add('hidden');
+                data.forEach(item => {
+                    const card = `
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-emerald-600 card-anim active:scale-95">
+                            <div class="flex justify-between items-start mb-2">
+                                <h2 class="text-lg font-bold text-maarif leading-tight">${item.subject}</h2>
+                                <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md border border-emerald-100">
+                                    KODE: ${item.bookId}
+                                </span>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center text-sm text-gray-700">
+                                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path></svg>
+                                    ${item.teacher}
+                                </div>
+                                <div class="flex items-center text-xs text-gray-500">
+                                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path></svg>
+                                    Mengampu di Kelas: <span class="ml-1 font-bold text-gray-700">${item.levels}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    cardContainer.innerHTML += card;
+                });
+            }
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = dataGuru.filter(item => 
+                item.subject.toLowerCase().includes(query) || 
+                item.teacher.toLowerCase().includes(query)
+            );
+            renderCards(filtered);
+        });
+
+        // Inisialisasi
+        renderCards(dataGuru);
+    </script>
+</body>
+</html>
